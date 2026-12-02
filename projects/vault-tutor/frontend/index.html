@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vault 助教 · 问我你的笔记</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <!--
+    对应课程：
+      03-W01 HTML5 与可访问性 → 语义标签 / label / aria-live / focus 管理
+      03-W02 CSS 基础与 Flex-Grid → 布局全靠 flex + grid，没有一行 float
+      02-W06 DOM 与事件 → 下面的元素全由 app.js 操作
+      04 章将在 Stage 2 把整页换成 React 组件
+  -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">{} </span>
+      <h1>Vault 助教</h1>
+      <p class="tagline">只回答这份笔记里写过的东西</p>
+    </div>
+    <div class="status" id="status" aria-live="polite">连接中…</div>
+  </header>
+
+  <main class="layout">
+    <section class="panel ask-panel" aria-labelledby="ask-title">
+      <h2 id="ask-title" class="sr-only">提问</h2>
+
+      <form id="ask-form" class="ask-form" autocomplete="off">
+        <label class="sr-only" for="question">你的问题</label>
+        <input
+          id="question"
+          name="question"
+          type="text"
+          placeholder="例如：装饰器怎么写？BM25 和向量检索的区别是什么？"
+          maxlength="200"
+          required
+        />
+        <button type="submit" id="submit-btn">提问</button>
+      </form>
+
+      <div class="chips" id="chips" role="group" aria-label="示例问题">
+        <button type="button" class="chip">装饰器怎么写</button>
+        <button type="button" class="chip">BM25 和向量检索的区别</button>
+        <button type="button" class="chip">JWT 鉴权怎么做</button>
+        <button type="button" class="chip">MCP 协议是什么</button>
+      </div>
+
+      <div id="answer" class="answer" aria-live="polite"></div>
+    </section>
+
+    <aside class="panel side-panel" aria-labelledby="side-title">
+      <h2 id="side-title">引用原文</h2>
+      <div id="sources" class="sources">
+        <p class="placeholder">回答后，这里会列出它引用的笔记位置。点击任意一条可以看原文。</p>
+      </div>
+    </aside>
+  </main>
+
+  <template id="source-tpl">
+    <article class="source-card">
+      <header>
+        <span class="source-heading"></span>
+        <span class="source-meta"></span>
+      </header>
+      <p class="source-snippet"></p>
+      <button class="source-open" type="button">看原文</button>
+      <pre class="source-original" hidden></pre>
+    </article>
+  </template>
+
+  <script src="/app.js"></script>
+</body>
+</html>
