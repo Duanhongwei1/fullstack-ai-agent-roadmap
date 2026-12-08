@@ -6,7 +6,6 @@ duration: 7 天 / 每天 1.5 小时
 prerequisite: 完成 W03（函数）+ W04（OOP / dataclass）
 tags: [python, 类型注解, typing, mypy, pydantic, 工程化]
 ---
-
 # W08 · 类型系统与 Pydantic 📐
 
 > 本周目标：让你的代码"自带说明书"。读 100 行别人的代码，从看 5 分钟变看 30 秒；从"运行时炸了"变"写代码时 IDE 就标红"；学会用 **Pydantic** 优雅地校验输入数据。
@@ -16,6 +15,7 @@ tags: [python, 类型注解, typing, mypy, pydantic, 工程化]
 ## 1. 为什么需要类型注解？📜
 
 **类比**：写代码 = 签合同。
+
 - 没注解：合同上写"甲方给乙方东西"——给啥？什么时候？数量？全凭口头约定，扯皮起步。
 - 有注解：合同上写"甲方在 2026/06/19 前给乙方 100 个苹果"——一目了然。
 
@@ -58,14 +58,14 @@ def greet(name: str, times: int = 1) -> None:
 
 ## 3. typing 模块进阶 🛠️
 
-| 注解 | 含义 | 例子 |
-|------|------|------|
-| `Optional[X]` 或 `X \| None` | X 或 None | `name: str \| None = None` |
-| `Union[A, B]` 或 `A \| B` | A 或 B | `x: int \| str` |
-| `Literal["a", "b"]` | 只能是这几个具体值 | `mode: Literal["r", "w"]` |
-| `Any` | 任何类型（关掉检查） | `data: Any` |
-| `Callable[[int, str], bool]` | 一个吃 (int, str) 返回 bool 的函数 | 见下 |
-| `Final[int]` | 常量，不能再赋值 | `PI: Final = 3.14` |
+| 注解                            | 含义                               | 例子                        |
+| ------------------------------- | ---------------------------------- | --------------------------- |
+| `Optional[X]` 或 `X \| None` | X 或 None                          | `name: str \| None = None` |
+| `Union[A, B]` 或 `A \| B`    | A 或 B                             | `x: int \| str`            |
+| `Literal["a", "b"]`           | 只能是这几个具体值                 | `mode: Literal["r", "w"]` |
+| `Any`                         | 任何类型（关掉检查）               | `data: Any`               |
+| `Callable[[int, str], bool]`  | 一个吃 (int, str) 返回 bool 的函数 | 见下                        |
+| `Final[int]`                  | 常量，不能再赋值                   | `PI: Final = 3.14`        |
 
 ```python
 from typing import Literal, Callable
@@ -82,6 +82,7 @@ print(apply(lambda n: n * 2, 5))      # 10
 ```
 
 ### 🎯 动手练习 8.1
+
 写一个 `parse_age(value: str | int) -> int`，传字符串和整数都能解析，非数字字符串抛 `ValueError`。
 
 <details>
@@ -97,6 +98,7 @@ def parse_age(value: str | int) -> int:
 
 print(parse_age(18), parse_age("20"))     # 18 20
 ```
+
 </details>
 
 ---
@@ -287,6 +289,7 @@ except Exception as e:
 ```
 
 **运行结果**：
+
 ```
 id=1 name='Alice' age=18 email='a@x.com' tags=[]
 4 validation errors for User
@@ -372,6 +375,7 @@ if __name__ == "__main__":
 ```
 
 **运行结果**（`tasks.json`）：
+
 ```json
 {
   "tasks": [
@@ -382,6 +386,7 @@ if __name__ == "__main__":
 ```
 
 ### 🎯 动手练习 8.2
+
 给 `Task` 增加字段 `priority: Literal["low", "mid", "high"] = "mid"` 和 `due: datetime | None = None`，并加一个校验器：截止时间不能早于创建时间。
 
 <details>
@@ -403,6 +408,7 @@ class Task(BaseModel):
             raise ValueError("due 不能早于 created_at")
         return self
 ```
+
 </details>
 
 ---
@@ -420,13 +426,13 @@ class Task(BaseModel):
 
 ## 🐛 常见错误集合
 
-| 错误 | 原因 | 解决 |
-|------|------|------|
-| `name 'list' is not subscriptable` | Python < 3.9 | 用 `from __future__ import annotations` 或 `from typing import List` |
-| `Optional[int]` 还能传 None | 注解只是给工具看 | 用 mypy 检查 / Pydantic 运行时校验 |
-| Pydantic v1 用法在 v2 报错 | API 大改 | 看官方迁移指南：v1 `dict()` → v2 `model_dump()` |
-| `EmailStr` ImportError | 没装 | `pip install "pydantic[email]"` |
-| mypy 太严格、报老代码错 | 一开始就 strict | 渐进开严：先 `disallow_untyped_defs`，再加其他 |
+| 错误                                 | 原因             | 解决                                                                     |
+| ------------------------------------ | ---------------- | ------------------------------------------------------------------------ |
+| `name 'list' is not subscriptable` | Python < 3.9     | 用 `from __future__ import annotations` 或 `from typing import List` |
+| `Optional[int]` 还能传 None        | 注解只是给工具看 | 用 mypy 检查 / Pydantic 运行时校验                                       |
+| Pydantic v1 用法在 v2 报错           | API 大改         | 看官方迁移指南：v1 `dict()` → v2 `model_dump()`                     |
+| `EmailStr` ImportError             | 没装             | `pip install "pydantic[email]"`                                        |
+| mypy 太严格、报老代码错              | 一开始就 strict  | 渐进开严：先 `disallow_untyped_defs`，再加其他                         |
 
 ## 📚 延伸阅读
 
